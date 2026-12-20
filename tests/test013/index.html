@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flourish Studio — Painel de Campeões</title>
+<style>
+  :root{
+    --bg:#0e1116; --panel:#161b22; --line:#262d38; --ink:#e8ecf1; --mute:#8b96a5;
+    --accent:#ffd23f; --accent-ink:#1a1500; --danger:#ff5d5d;
+    --ui:"Space Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;
+    --f-title:"Inter",sans-serif; --f-text:"Inter",sans-serif; --pw:32%;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0}
+  body{background:var(--bg);color:var(--ink);font:14px/1.45 var(--ui);display:grid;grid-template-columns:340px minmax(0,1fr)}
+  aside{background:var(--panel);border-right:1px solid var(--line);overflow-y:auto;padding:18px 18px 40px}
+  .brand{display:flex;align-items:baseline;gap:8px;margin-bottom:18px}
+  .brand b{font-size:19px;letter-spacing:-.02em}
+  .brand span{background:var(--accent);color:var(--accent-ink);font-size:10px;font-weight:700;padding:2px 6px;border-radius:3px;text-transform:uppercase;letter-spacing:.08em}
+  section{border-top:1px solid var(--line);padding:14px 0}
+  h2{font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--accent);margin:0 0 10px;font-weight:700}
+  h2 small{color:var(--mute);font-weight:500;letter-spacing:.04em;text-transform:none}
+  label{display:block;font-size:12px;color:var(--mute);margin:8px 0 4px}
+  textarea,select,input[type=number]{width:100%;background:#0b0e13;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:8px;font:12px/1.4 ui-monospace,Menlo,Consolas,monospace}
+  select,input[type=number]{font:13px var(--ui)}
+  textarea{resize:vertical;min-height:70px;white-space:pre;overflow-x:auto}
+  textarea:focus,select:focus,input:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+  .hint{font-size:11px;color:var(--mute);margin:5px 0 0}
+  .hint code{color:var(--ink);font-size:10.5px}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  button{font:600 13px var(--ui);border:1px solid var(--line);background:#1e2530;color:var(--ink);border-radius:6px;padding:8px 12px;cursor:pointer}
+  button:hover{background:#27303d}
+  button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+  button.primary:hover{filter:brightness(1.08)}
+  button.rec{background:var(--danger);border-color:var(--danger);color:#fff}
+  button.on{border-color:var(--accent);color:var(--accent)}
+  button[hidden]{display:none}
+  .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+  .check{display:flex;gap:8px;align-items:flex-start;color:var(--ink);font-size:12.5px;margin-top:10px}
+  .check input{margin-top:3px;accent-color:var(--accent)}
+  input[type=range]{width:100%;accent-color:var(--accent)}
+  #status{font-size:12px;color:var(--mute);margin-top:8px;min-height:1.4em}
+  #status.err{color:var(--danger)}
+
+  main{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:18px;min-width:0;overflow:auto}
+  #stage{width:100%;max-width:calc((100vh - 130px)*16/9);aspect-ratio:16/9;background:#fff;display:flex;box-shadow:0 20px 60px rgba(0,0,0,.5);overflow:hidden;isolation:isolate}
+  #chartWrap{flex:1;min-width:0;position:relative;background:#fff}
+  #chartWrap{overflow:hidden}
+  #chartInner{position:absolute;transform-origin:0 0;transition:transform .25s ease,left .25s ease,top .25s ease}
+  #chartInner iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .shade{position:absolute;background:rgba(255,60,60,.28);pointer-events:none;opacity:0;transition:opacity .2s}
+  #chartInner.whole .shade{opacity:1}
+  #empty{position:absolute;inset:0;display:grid;place-items:center;color:#667;font:14px var(--ui);text-align:center;padding:20px}
+  #panel{width:var(--pw);flex:none;background:#fff;color:#111;container-type:size;font-family:var(--f-text)}
+  .pin{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;padding:2cqh 4cqw;text-align:center}
+  #pYear{font-family:var(--f-title);font-weight:800;font-size:min(36cqw,20cqh);line-height:.95;letter-spacing:-.02em}
+  .slot{display:flex;flex-direction:column;align-items:center;width:100%}
+  .lbl{font-size:min(3.6cqw,2.2cqh);color:#555}
+  .nm{font-weight:700;line-height:1.1;overflow-wrap:anywhere}
+  #sChamp .nm{font-size:min(9.5cqw,5.4cqh)}
+  #sVice .nm{font-size:min(6.6cqw,3.8cqh)}
+  .shield{display:grid;place-items:center;margin-top:3cqh}
+  #sChamp .shield{height:31cqh;width:80cqw}
+  #sVice .shield{height:14cqh;width:50cqw}
+  .shield img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+  .shield .ph{height:100%;aspect-ratio:1;border-radius:50%;background:#eceef1;color:#99a;display:grid;place-items:center;font-weight:800;font-size:8cqw}
+  #sVice .shield .ph{font-size:5cqw}
+  .swap{animation:swap .45s ease both}
+  @keyframes swap{from{opacity:0;transform:translateY(1.5cqh)}to{opacity:1;transform:none}}
+
+  .transport{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;width:100%;max-width:900px}
+  .transport input[type=range]{flex:1;min-width:120px}
+  #pos{font-variant-numeric:tabular-nums;color:var(--mute);min-width:90px;text-align:right}
+
+  @media (max-width:860px){
+    body{display:block}
+    html,body{height:auto}
+    aside{border-right:0;border-top:1px solid var(--line)}
+    main{padding:10px}
+    #stage{max-width:none}
+  }
+</style>
+</head>
+<body>
+<aside>
+  <div class="brand"><b>Flourish Studio</b><span>painel</span></div>
+
+  <section>
+    <h2>1 · Gráfico</h2>
+    <label for="embed">Código de incorporação do Flourish</label>
+    <textarea id="embed" rows="4" spellcheck="false"></textarea>
+    <p class="hint">Cole o <code>&lt;div class="flourish-embed"…&gt;</code> ou o link do gráfico.</p>
+    <div class="btns"><button type="button" id="only">Deixar apenas o gráfico</button></div>
+    <p class="hint">Tira do palco e do vídeo o “1 of 1” de cima e o play/linha do tempo de baixo.</p>
+    <details>
+      <summary class="hint">Ajuste fino do corte</summary>
+      <div class="row">
+        <div><label for="topPx">Em cima (px)</label><input type="number" id="topPx" min="0" step="1"></div>
+        <div><label for="botPx">Embaixo (px)</label><input type="number" id="botPx" min="0" step="1"></div>
+      </div>
+    </details>
+  </section>
+
+  <section>
+    <h2>2 · Campeões</h2>
+    <label for="data">Lista de campeões (uma linha por ano)</label>
+    <textarea id="data" rows="7" spellcheck="false"></textarea>
+    <p class="hint"><code>Ano - Campeão - Vice - UrlEscudoCampeão - UrlEscudoVice</code></p>
+    <div class="btns"><button type="button" id="impData">Importar .txt</button></div>
+    <input type="file" id="fileData" accept=".txt,text/plain" hidden="">
+  </section>
+
+  <section>
+    <h2>3 · Nomes e escudos históricos <small>(opcional)</small></h2>
+    <label for="hist">Substituições por período</label>
+    <textarea id="hist" rows="4" spellcheck="false"></textarea>
+    <p class="hint"><code>Time - AnoInicial - AnoFinal - NomeHistórico - UrlEscudoHistórico</code><br>Nesse período, o painel mostra o nome e o escudo históricos no lugar dos atuais.</p>
+    <div class="btns"><button type="button" id="impHist">Importar .txt</button></div>
+    <input type="file" id="fileHist" accept=".txt,text/plain" hidden="">
+  </section>
+
+  <section>
+    <h2>4 · Aparência</h2>
+    <div class="row">
+      <div><label for="fontTitle">Fonte do título (ano)</label><select id="fontTitle"></select></div>
+      <div><label for="fontText">Fonte dos textos</label><select id="fontText"></select></div>
+    </div>
+    <label for="pw">Largura do painel: <span id="pwVal"></span>%</label>
+    <input type="range" id="pw" min="18" max="50" step="1">
+  </section>
+
+  <section>
+    <h2>5 · Sincronia</h2>
+    <div class="row">
+      <div><label for="secs">Segundos por ano</label><input type="number" id="secs" min="0.1" step="0.1"></div>
+      <div><label for="delay">Atraso inicial (s)</label><input type="number" id="delay" min="0" step="0.1"></div>
+    </div>
+    <label class="check"><input type="checkbox" id="reload"><span>Recarregar o gráfico ao iniciar (para gráficos que começam sozinhos)</span></label>
+  </section>
+
+  <section>
+    <h2>6 · Exportar</h2>
+    <div class="btns">
+      <button type="button" class="primary" id="export">Exportar WebM (30 fps)</button>
+      <button type="button" id="dlHtml" hidden="">Baixar HTML</button>
+    </div>
+    <p id="status" role="status"></p>
+  </section>
+</aside>
+
+<main>
+  <div id="stage">
+    <div id="chartWrap"><div id="empty">Cole o código do Flourish para ver o gráfico aqui.</div></div>
+    <div id="panel">
+      <div class="pin">
+        <div id="pYear"></div>
+        <div class="slot" id="sChamp"><div class="lbl">Campeão</div><div class="nm"></div><div class="shield"></div></div>
+        <div class="slot" id="sVice"><div class="lbl">Vice-campeão</div><div class="nm"></div><div class="shield"></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="transport">
+    <button type="button" id="prev" aria-label="Ano anterior">◀</button>
+    <button type="button" class="primary" id="play">Iniciar</button>
+    <button type="button" id="arm">Iniciar ao clicar no gráfico</button>
+    <button type="button" id="next" aria-label="Próximo ano">▶</button>
+    <input type="range" id="seek" min="0" max="0" step="1" aria-label="Ano exibido">
+    <span id="pos"></span>
+  </div>
+</main>
+
+<script>
+(function(){
+  "use strict";
+  // Cópia do arquivo original, usada pelo botão secreto "Baixar HTML".
+  var SOURCE = "<!DOCTYPE html>\n" + document.documentElement.outerHTML
+    .replace(/<script\b[^>]*\bsrc=[^>]*>\s*<\/script>/gi, "") + "\n";
+  if (!/<\/body>\s*<\/html>\s*$/i.test(SOURCE)) SOURCE = SOURCE.replace(/\s*(<\/body>)?\s*(<\/html>)?\s*$/i, "\n</body>\n</html>\n");
+
+  var SECRET = "pedroedemais6767";
+  var KEY = "flourish-studio-v1";
+  var FONTS = ["Inter","Segoe UI","Montserrat","Poppins","Roboto","Open Sans","Lato","Nunito","Rubik","Space Grotesk","Oswald","Barlow Condensed","Bebas Neue","Anton","Archivo Black","Playfair Display","Merriweather"];
+  var DEFAULTS = {
+    embed: '<div class="flourish-embed flourish-chart" data-src="story/3886838"><script src="https://public.flourish.studio/resources/embed.js"><\/script></div>',
+    data: "1912 - Desterrense - Balnearyo Club\n1913 - Desterrense - Balnearyo Club\n1914 - Balnearyo Club - Mesquita",
+    hist: "", fontTitle: "Inter", fontText: "Inter", pw: 32, only: false, topPx: 74, botPx: 68, secs: 2, delay: 0, reload: true
+  };
+  var $ = function(id){ return document.getElementById(id); };
+  var state = Object.assign({}, DEFAULTS);
+  try { Object.assign(state, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch(e){}
+  function save(){ try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){} }
+
+  var rows = [], hist = [], idx = 0;
+  var playing = false, armed = false, t0 = 0, timer = null;
+  var recorder = null, recCleanup = null;
+
+  function status(msg, err){ var s = $("status"); s.textContent = msg || ""; s.className = err ? "err" : ""; }
+
+  /* ---------- Flourish ---------- */
+  function embedUrl(txt){
+    txt = (txt || "").trim();
+    var m = txt.match(/data-src=["']([^"']+)["']/i);
+    var path = m ? m[1] : txt;
+    m = path.match(/(story|visualisation)\/(\d+)/i);
+    if (m) return "https://flo.uri.sh/" + m[1].toLowerCase() + "/" + m[2] + "/embed";
+    if (/^\d+$/.test(txt)) return "https://flo.uri.sh/visualisation/" + txt + "/embed";
+    return null;
+  }
+  var frame = null, inner = null, whole = false;
+  function applyCrop(){
+    $("only").classList.toggle("on", !!state.only);
+    $("only").textContent = state.only ? "Mostrar play e “1 of 1” de novo" : "Deixar apenas o gráfico";
+    if (!inner) return;
+    var t = state.only ? Math.max(0, +state.topPx || 0) : 0, b = state.only ? Math.max(0, +state.botPx || 0) : 0;
+    var H = $("chartWrap").clientHeight || 1, st = inner.style, show = whole && (t || b);
+    // O gráfico mantém sempre o mesmo tamanho; mostrar os controles só encolhe a imagem.
+    st.left = "0"; st.width = "100%"; st.height = "calc(100% + " + (t + b) + "px)";
+    st.top = show ? "0" : -t + "px";
+    st.transform = show ? "scale(" + H / (H + t + b) + ")" : "none";
+    inner.classList.toggle("whole", !!show);
+    var sh = inner.querySelectorAll(".shade");
+    sh[0].style.cssText = "left:0;right:0;top:0;height:" + t + "px";
+    sh[1].style.cssText = "left:0;right:0;bottom:0;height:" + b + "px";
+  }
+  function setWhole(on){ whole = on; applyCrop(); }
+  function loadChart(){
+    var url = embedUrl(state.embed), wrap = $("chartWrap");
+    wrap.textContent = ""; frame = null; inner = null;
+    if (!url){
+      var e = document.createElement("div"); e.id = "empty";
+      e.textContent = state.embed.trim() ? "Não reconheci esse código do Flourish." : "Cole o código do Flourish para ver o gráfico aqui.";
+      wrap.appendChild(e); return;
+    }
+    frame = document.createElement("iframe");
+    frame.title = "Gráfico do Flourish"; frame.src = url;
+    frame.setAttribute("scrolling", "no"); frame.setAttribute("allow", "fullscreen");
+    inner = document.createElement("div"); inner.id = "chartInner";
+    inner.appendChild(frame);
+    for (var i = 0; i < 2; i++){ var d = document.createElement("div"); d.className = "shade"; inner.appendChild(d); }
+    wrap.appendChild(inner); applyCrop();
+  }
+
+  /* ---------- Dados ---------- */
+  function isUrl(s){ return /^(https?:\/\/|data:image\/)/i.test(s); }
+  function split(line){ return line.split(/\s+[-–—]\s+/).map(function(s){ return s.trim(); }); }
+  function norm(s){ return (s || "").trim().toLowerCase(); }
+  function parseData(txt){
+    return txt.split(/\r?\n/).map(function(l){
+      l = l.trim(); if (!l) return null;
+      var p = split(l), urls = p.filter(isUrl), t = p.filter(function(s){ return !isUrl(s); });
+      if (!t[0]) return null;
+      return { year: t[0], champ: t[1] || "", vice: t[2] || "", champUrl: urls[0] || "", viceUrl: urls[1] || "" };
+    }).filter(Boolean);
+  }
+  function parseHist(txt){
+    return txt.split(/\r?\n/).map(function(l){
+      l = l.trim(); if (!l) return null;
+      var p = split(l), urls = p.filter(isUrl), t = p.filter(function(s){ return !isUrl(s); });
+      var from = parseInt(t[1], 10), to = parseInt(t[2], 10);
+      if (!t[0] || isNaN(from)) return null;
+      if (isNaN(to)) to = from;
+      return { team: norm(t[0]), from: Math.min(from, to), to: Math.max(from, to), name: t[3] || "", url: urls[0] || "" };
+    }).filter(Boolean);
+  }
+  // Regra: dentro do período, nome/escudo históricos ficam no lugar dos atuais.
+  function resolve(team, url, year){
+    var y = parseInt(year, 10);
+    for (var i = 0; i < hist.length; i++){
+      var h = hist[i];
+      if (h.team === norm(team) && y >= h.from && y <= h.to) return { name: h.name || team, url: h.url || url };
+    }
+    return { name: team, url: url };
+  }
+  function reparse(){
+    rows = parseData(state.data); hist = parseHist(state.hist);
+    rows.forEach(function(r){ [r.champUrl, r.viceUrl].forEach(preload); });
+    hist.forEach(function(h){ preload(h.url); });
+    if (idx >= rows.length) idx = Math.max(0, rows.length - 1);
+    $("seek").max = Math.max(0, rows.length - 1);
+    show(idx, true);
+  }
+  var cache = {};
+  function preload(u){ if (u && !cache[u]){ cache[u] = new Image(); cache[u].src = u; } }
+
+  /* ---------- Painel ---------- */
+  function initials(name){ return name.split(/\s+/).filter(Boolean).slice(0, 2).map(function(w){ return w[0]; }).join("").toUpperCase(); }
+  function setSlot(slot, name, url){
+    var key = name + "|" + url;
+    if (slot.dataset.key === key) return;
+    slot.dataset.key = key;
+    var nm = slot.querySelector(".nm"), sh = slot.querySelector(".shield");
+    nm.textContent = name; sh.textContent = "";
+    var ph = function(){ sh.textContent = ""; if (!name) return; var d = document.createElement("div"); d.className = "ph"; d.textContent = initials(name); sh.appendChild(d); };
+    if (url){ var img = document.createElement("img"); img.alt = "Escudo de " + name; img.onerror = ph; img.src = url; sh.appendChild(img); } else ph();
+    [nm, sh].forEach(function(el){ el.classList.remove("swap"); void el.offsetWidth; el.classList.add("swap"); });
+  }
+  function show(i, force){
+    idx = i;
+    var r = rows[i];
+    if (force){ delete $("sChamp").dataset.key; delete $("sVice").dataset.key; }
+    if (!r){ $("pYear").textContent = "—"; setSlot($("sChamp"), "", ""); setSlot($("sVice"), "", ""); $("pos").textContent = ""; return; }
+    $("pYear").textContent = r.year;
+    var c = resolve(r.champ, r.champUrl, r.year), v = resolve(r.vice, r.viceUrl, r.year);
+    setSlot($("sChamp"), c.name, c.url); setSlot($("sVice"), v.name, v.url);
+    $("sVice").style.visibility = r.vice ? "visible" : "hidden";
+    $("seek").value = i;
+    $("pos").textContent = r.year + " · " + (i + 1) + "/" + rows.length;
+  }
+
+  /* ---------- Linha do tempo ---------- */
+  function ui(){
+    $("play").textContent = playing ? "Parar" : "Iniciar";
+    $("arm").classList.toggle("on", armed);
+    $("arm").textContent = armed ? "Aguardando clique no gráfico…" : "Iniciar ao clicar no gráfico";
+  }
+  function start(){
+    if (!rows.length) return;
+    armed = false; clearInterval(timer);
+    if (state.reload) loadChart();
+    setWhole(false);
+    playing = true; t0 = performance.now(); show(0);
+    timer = setInterval(tick, 50); ui();
+  }
+  function tick(){
+    var secs = Math.max(0.1, +state.secs || 2), delay = Math.max(0, +state.delay || 0);
+    var i = Math.max(0, Math.floor(((performance.now() - t0) / 1000 - delay) / secs));
+    if (i >= rows.length){ stop(); if (recorder) setTimeout(stopRec, 2000); return; }
+    if (i !== idx) show(i);
+  }
+  function stop(){ playing = false; clearInterval(timer); ui(); }
+  function arm(on){ armed = on; if (on){ stop(); armed = true; show(0); setWhole(true); window.focus(); } else setWhole(false); ui(); }
+  // Um clique dentro do gráfico (ex.: o play do Flourish) tira o foco desta janela.
+  window.addEventListener("blur", function(){
+    setTimeout(function(){ if (armed && frame && document.activeElement === frame) start(); }, 0);
+  });
+
+  /* ---------- Exportar WebM ---------- */
+  function download(blob, name){
+    var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 10000);
+  }
+  function stopRec(){ if (recorder && recorder.state !== "inactive") recorder.stop(); }
+  async function exportWebm(){
+    if (recorder){ stopRec(); return; }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia || !window.MediaRecorder){
+      status("Este navegador não permite gravar a aba. Use o Chrome ou Edge no computador.", true); return;
+    }
+    var stream;
+    try {
+      stream = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: { ideal: 30, max: 30 }, displaySurface: "browser" }, audio: false, preferCurrentTab: true, selfBrowserSurface: "include" });
+    } catch(e){
+      status(e && e.name === "NotAllowedError" ? "Gravação não autorizada. Abra o studio em uma aba própria e escolha “Esta aba”." : "Não foi possível iniciar a gravação.", true); return;
+    }
+    var stage = $("stage"), track = stream.getVideoTracks()[0], out = null, raf = 0, video = null;
+    if (window.CropTarget && track.cropTo){
+      try { await track.cropTo(await CropTarget.fromElement(stage)); out = stream; } catch(e){}
+    }
+    if (!out){
+      // Sem recorte nativo: copia só a área do palco para um canvas.
+      video = document.createElement("video"); video.srcObject = stream; video.muted = true; await video.play();
+      var canvas = document.createElement("canvas"), ctx = canvas.getContext("2d");
+      var draw = function(){
+        var r = stage.getBoundingClientRect(), ox = 0, oy = 0, vw = window.innerWidth;
+        try { if (window.frameElement){ var f = window.frameElement.getBoundingClientRect(); ox = f.left; oy = f.top; vw = window.top.innerWidth; } } catch(e){}
+        var k = video.videoWidth / vw, w = Math.round(r.width * k / 2) * 2, h = Math.round(r.height * k / 2) * 2;
+        if (w > 0 && h > 0){
+          if (canvas.width !== w || canvas.height !== h){ canvas.width = w; canvas.height = h; }
+          ctx.drawImage(video, (r.left + ox) * k, (r.top + oy) * k, r.width * k, r.height * k, 0, 0, w, h);
+        }
+        raf = requestAnimationFrame(draw);
+      };
+      draw(); out = canvas.captureStream(30);
+    }
+    var mime = ["video/webm;codecs=vp8", "video/webm;codecs=vp9", "video/webm"].filter(function(m){ return MediaRecorder.isTypeSupported(m); })[0] || "";
+    var chunks = [];
+    recorder = new MediaRecorder(out, { mimeType: mime, videoBitsPerSecond: 4000000 });
+    recorder.ondataavailable = function(e){ if (e.data && e.data.size) chunks.push(e.data); };
+    recorder.onstop = function(){
+      cancelAnimationFrame(raf); stream.getTracks().forEach(function(t){ t.stop(); });
+      if (video) video.srcObject = null;
+      recorder = null; stop(); armed = false; ui();
+      $("export").textContent = "Exportar WebM (30 fps)"; $("export").className = "primary";
+      if (chunks.length){ download(new Blob(chunks, { type: "video/webm" }), "campeoes.webm"); status("Vídeo exportado: campeoes.webm"); }
+      else status("A gravação terminou sem imagens.", true);
+    };
+    track.onended = stopRec;
+    recorder.start(1000);
+    $("export").textContent = "Parar gravação"; $("export").className = "rec";
+    if (state.reload){ start(); status("Gravando… o vídeo termina sozinho no último ano."); }
+    else { arm(true); status("Gravando… dê play no gráfico para o painel começar junto."); }
+  }
+
+  /* ---------- Fontes ---------- */
+  var loaded = { "Segoe UI": true };
+  function useFont(name){
+    if (!loaded[name]){
+      loaded[name] = true;
+      var l = document.createElement("link"); l.rel = "stylesheet";
+      l.href = "https://fonts.googleapis.com/css?family=" + encodeURIComponent(name).replace(/%20/g, "+") + ":400,600,700,800,900&display=swap";
+      document.head.appendChild(l);
+    }
+    return '"' + name + '",system-ui,sans-serif';
+  }
+  function applyLook(){
+    var s = document.documentElement.style;
+    s.setProperty("--f-title", useFont(state.fontTitle));
+    s.setProperty("--f-text", useFont(state.fontText));
+    s.setProperty("--pw", state.pw + "%");
+    $("pwVal").textContent = state.pw;
+  }
+
+  /* ---------- Ligações ---------- */
+  useFont("Space Grotesk");
+  ["fontTitle", "fontText"].forEach(function(id){
+    FONTS.forEach(function(f){ var o = document.createElement("option"); o.value = o.textContent = f; $(id).appendChild(o); });
+    $(id).value = state[id];
+    $(id).addEventListener("change", function(){ state[id] = this.value; save(); applyLook(); });
+  });
+  function bindText(id, after){
+    $(id).value = state[id];
+    $(id).addEventListener("input", function(){ state[id] = this.value; save(); after(); });
+  }
+  var chartT = 0;
+  bindText("embed", function(){ clearTimeout(chartT); chartT = setTimeout(loadChart, 500); });
+  bindText("data", reparse); bindText("hist", reparse);
+  ["secs", "delay", "pw"].forEach(function(id){
+    $(id).value = state[id];
+    $(id).addEventListener("input", function(){ state[id] = parseFloat(this.value) || 0; save(); applyLook(); });
+  });
+  ["topPx", "botPx"].forEach(function(id){
+    $(id).value = state[id];
+    $(id).addEventListener("input", function(){ state[id] = parseFloat(this.value) || 0; save(); applyCrop(); });
+  });
+  $("only").addEventListener("click", function(){ state.only = !state.only; save(); applyCrop(); });
+  window.addEventListener("resize", applyCrop);
+  $("reload").checked = !!state.reload;
+  $("reload").addEventListener("change", function(){ state.reload = this.checked; save(); });
+
+  function bindImport(btn, file, target){
+    $(btn).addEventListener("click", function(){ $(file).click(); });
+    $(file).addEventListener("change", function(){
+      var f = this.files && this.files[0]; if (!f) return;
+      var input = this;
+      f.text().then(function(t){ $(target).value = state[target] = t.replace(/^\uFEFF/, ""); save(); reparse(); input.value = ""; });
+    });
+  }
+  bindImport("impData", "fileData", "data"); bindImport("impHist", "fileHist", "hist");
+
+  $("play").addEventListener("click", function(){ playing ? stop() : start(); });
+  $("arm").addEventListener("click", function(){ arm(!armed); });
+  $("prev").addEventListener("click", function(){ stop(); if (idx > 0) show(idx - 1); });
+  $("next").addEventListener("click", function(){ stop(); if (idx < rows.length - 1) show(idx + 1); });
+  $("seek").addEventListener("input", function(){ stop(); show(+this.value); });
+  $("export").addEventListener("click", exportWebm);
+
+  // Código secreto: digitar em qualquer lugar da página revela "Baixar HTML".
+  var typed = "";
+  function reveal(){ $("dlHtml").hidden = false; }
+  document.addEventListener("keydown", function(e){
+    if (e.key && e.key.length === 1){ typed = (typed + e.key).slice(-SECRET.length); if (typed === SECRET) reveal(); }
+  }, true);
+  document.addEventListener("input", function(e){
+    var v = e.target && e.target.value; if (typeof v === "string" && v.indexOf(SECRET) !== -1) reveal();
+  }, true);
+  $("dlHtml").addEventListener("click", function(){ download(new Blob([SOURCE], { type: "text/html;charset=utf-8" }), "flourish-studio.html"); });
+
+  applyLook(); loadChart(); reparse(); ui();
+})();
+</script></body></html>

@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JavaScripts</title>
+    <style>
+        body {
+            background-color: #f0f0f0;
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+        a {
+            display: inline-block;
+            margin: 40px;
+            padding: 15px 30px;
+            background: #4a90e2;
+            color: #fff;
+            text-decoration: none;
+            border-radius: 8px;
+            font-size: 1.2em;
+            transition: background 0.3s, color 0.3s;
+        }
+        a:hover {
+            background: #357ab8;
+            color: #e0e0e0;
+        }
+        #saida {
+            margin: 30px;
+            padding: 20px;
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            min-height: 60px;
+            font-size: 1.1em;
+        }
+        p {
+            margin: 10px 0;
+            color: #333;
+        }
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #4a90e2;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #e0e0e0;
+        }
+        @media (max-width: 600px) {
+            a {
+                padding: 10px 20px;
+                font-size: 1em;
+            }
+            #saida {
+                padding: 10px;
+                font-size: 1em;
+            }
+        }
+        h1, h2, h3 {
+            color: #4a90e2;
+            margin-bottom: 10px;
+        }
+        input, button {
+            border: 1px solid #4a90e2;
+            border-radius: 4px;
+            padding: 8px 12px;
+            font-size: 1em;
+        }
+        button {
+            background: #4a90e2;
+            color: #fff;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        button:hover {
+            background: #357ab8;
+        }
+        ul {
+            list-style: none;
+            padding: 0;
+        }
+        li {
+            padding: 6px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        li:last-child {
+            border-bottom: none;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .flex {
+            display: flex;
+            gap: 20px;
+        }
+        .flex-column {
+            flex-direction: column;
+        }
+        .card {
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            padding: 16px;
+            margin-bottom: 20px;
+        }
+        .alert {
+            background: #ffecb3;
+            color: #8d6e63;
+            border: 1px solid #ffe082;
+            padding: 10px;
+            border-radius: 4px;
+        }
+        .success {
+            background: #c8e6c9;
+            color: #388e3c;
+            border: 1px solid #81c784;
+            padding: 10px;
+            border-radius: 4px;
+        }
+        .error {
+            background: #ffcdd2;
+            color: #d32f2f;
+            border: 1px solid #e57373;
+            padding: 10px;
+            border-radius: 4px;
+        }
+        .fade-in {
+            animation: fadeIn 1s;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        .shadow {
+            box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+        }
+        .rounded {
+            border-radius: 12px;
+        }
+        .text-center {
+            text-align: center;
+        }
+        .text-right {
+            text-align: right;
+        }
+        .text-left {
+            text-align: left;
+        }
+        .bold {
+            font-weight: bold;
+        }
+        .italic {
+            font-style: italic;
+        }
+        .underline {
+            text-decoration: underline;
+        }
+        .m-0 { margin: 0; }
+        .m-1 { margin: 4px; }
+        .m-2 { margin: 8px; }
+        .m-3 { margin: 16px; }
+        .m-4 { margin: 24px; }
+        .p-0 { padding: 0; }
+        .p-1 { padding: 4px; }
+        .p-2 { padding: 8px; }
+        .p-3 { padding: 16px; }
+        .p-4 { padding: 24px; }
+        .w-100 { width: 100%; }
+        .w-50 { width: 50%; }
+        .h-100 { height: 100%; }
+        .h-50 { height: 50%; }
+        .d-block { display: block; }
+        .d-inline { display: inline; }
+        .d-inline-block { display: inline-block; }
+        .hidden { display: none; }
+        .visible { display: block; }
+        .opacity-50 { opacity: 0.5; }
+        .opacity-75 { opacity: 0.75; }
+        .opacity-100 { opacity: 1; }
+        .border {
+            border: 1px solid #e0e0e0;
+            border-radius: 4px;
+        }
+        .border-primary {
+            border-color: #4a90e2;
+        }
+        .border-success {
+            border-color: #388e3c;
+        }
+        .border-error {
+            border-color: #d32f2f;
+        }
+        .bg-primary {
+            background: #4a90e2;
+            color: #fff;
+        }
+        .bg-success {
+            background: #388e3c;
+            color: #fff;
+        }
+        .bg-error {
+            background: #d32f2f;
+            color: #fff;
+        }
+        .bg-light {
+            background: #f0f0f0;
+        }
+        .bg-dark {
+            background: #333;
+            color: #fff;
+        }
+    </style>
+</head>
+<body>
+    <a href="#" onclick="clicouobg()">Clique em Mim (pls)</a>
+    <div id="saida"></div>
+    <script>
+        function clicouobg(){
+          s = window.document.getElementById("saida")
+            s.innerHTML += '<p> Você Clicou eeee (obg)</p> '
+          
+        }
+    </script>
+</body>
+</html>

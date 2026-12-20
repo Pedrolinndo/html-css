@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
@@ -104,51 +105,71 @@
         #room-games { background: #a29bfe; }
         
         /* --- PERSONAGEM PEDRA (FIXA) --- */
-        .rock {
-            position: absolute; 
-            top: 35%; 
-            left: 50%;
-            transform: translateX(-50%) translateY(-50%); 
-            z-index: 15; 
-            
-            width: 150px;
-            height: 130px;
-            background: radial-gradient(circle at 30% 30%, #a9a9a9, #696969);
-            border-radius: 50% 50% 40% 40%;
-            box-shadow: 0 10px 15px rgba(0,0,0,0.3);
-            transition: transform 0.2s, background 0.2s;
-            cursor: pointer;
-        }
+      /* --- PERSONAGEM PEDRA (ESTILO NATALINO V8) --- */
+     /* --- ESTILO NATALINO V8 --- */
+.rock {
+    position: absolute; 
+    top: 35%; 
+    left: 50%;
+    transform: translateX(-50%) translateY(-50%); 
+    z-index: 15; 
+    width: 150px;
+    height: 130px;
+    background: radial-gradient(circle at 30% 30%, #a9a9a9, #696969);
+    border-radius: 50% 50% 40% 40%;
+    box-shadow: 0 10px 15px rgba(0,0,0,0.3);
+    transition: transform 0.2s;
+    cursor: pointer;
+    overflow: hidden; /* Mantém a roupa dentro do formato da pedra */
+}
+
+/* Gorro posicionado fora do overflow */
+.hat-top {
+    position: absolute;
+    top: calc(35% - 105px); /* Ajustado para ficar no topo da pedra */
+    left: 50%;
+    transform: translateX(-50%);
+    width: 120px;
+    z-index: 20;
+    pointer-events: none;
+}
+
+/* Roupa Vermelha (Criada via CSS dentro da pedra) */
+.rock::before {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 55px;
+    background: #e74c3c;
+    border-top: 5px solid white;
+    z-index: 1;
+}
+
+/* Barba Branca */
+.beard {
+    position: absolute;
+    bottom: 15px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100px;
+    height: 65px;
+    background: white;
+    border-radius: 0 0 50px 50px;
+    z-index: 2;
+}
+
         
-        /* CORREÇÃO: Todos os estados que alteram o transform precisam incluir o centralizador */
-        .rock:active { transform: translateX(-50%) translateY(-50%) scale(0.95); }
-        
-        /* Rosto e estados - Mantidos */
-        .eyes { display: flex; justify-content: space-between; width: 60px; position: absolute; top: 40px; left: 50%; transform: translateX(-50%); }
+        /* Rosto e estados */
+        .eyes { display: flex; justify-content: space-between; width: 60px; position: absolute; top: 40px; left: 50%; transform: translateX(-50%); z-index: 10; }
         .eye { width: 15px; height: 15px; background: black; border-radius: 50%; background: radial-gradient(circle at 30% 30%, #fff 2px, #000 3px); transition: all 0.2s; }
-        .mouth { width: 30px; height: 15px; border-bottom: 3px solid black; border-radius: 0 0 15px 15px; position: absolute; bottom: 30px; left: 50%; transform: translateX(-50%); transition: all 0.2s; background: transparent; }
+        .mouth { width: 30px; height: 15px; border-bottom: 3px solid black; border-radius: 0 0 15px 15px; position: absolute; bottom: 55px; left: 50%; transform: translateX(-50%); transition: all 0.2s; background: transparent; z-index: 11; }
         
-        /* Efeitos visuais */
-        .rock.dirty::after { content: '💩'; font-size: 40px; position: absolute; top: -10px; right: -10px; opacity: 0.8; }
+        /* Ajustes de estados para não sumirem atrás da barba/roupa */
+        .rock.dirty::after { content: '💩'; font-size: 40px; position: absolute; top: -10px; right: -10px; opacity: 0.8; z-index: 25; background: none; border: none; height: auto; width: auto; }
         .rock.sleep .eye { height: 2px; border-radius: 0; background: #000; }
-        .rock.sleep::before { content: 'Zzz...'; position: absolute; top: -40px; right: -20px; font-weight: bold; animation: float 2s infinite; }
-        .rock.sour .mouth { width: 10px; height: 10px; border: 3px solid black; border-radius: 50%; bottom: 35px; background: #333; }
-        .rock.sour .eye { height: 2px; transform: rotate(20deg); }
-        .rock.dizzy .eye:nth-child(1) { transform: translateY(-5px); }
-        .rock.dizzy .eye:nth-child(2) { transform: translateY(5px); }
-        .rock.dizzy .mouth { width: 20px; height: 20px; border-radius: 50%; border: 3px solid black; border-top: 0; transform: translateX(-50%) rotate(10deg); }
-
-        /* Estado de FOGO */
-        .rock.fire { background: radial-gradient(circle at 30% 30%, #ff7675, #d63031); }
-        .rock.fire::before { content: '🔥'; font-size: 50px; position: absolute; top: -50px; left: 50%; transform: translateX(-50%); animation: float 0.5s infinite alternate; }
-
-        /* Estado de MORTE */
-        .rock.dead { pointer-events: none; background: #555; overflow: hidden; 
-                      transform: translateX(-50%) translateY(-50%); } 
-        .rock.dead .eye { background: black; border-radius: 0; width: 15px; height: 3px; transform: rotate(45deg); }
-        .rock.dead .eye:nth-child(2) { transform: rotate(-45deg); }
-        .rock.dead::after { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: repeating-linear-gradient(45deg, transparent, transparent 10px, rgba(0,0,0,0.5) 10px, rgba(0,0,0,0.5) 12px); opacity: 0.6; }
-
+        .rock.sleep::before { content: 'Zzz...'; position: absolute; top: -40px; right: -20px; font-weight: bold; animation: float 2s infinite; z-index: 25; background: none; border: none; height: auto; width: auto; }
 
         /* --- UI de Controle (LOJA, CAMA, BANHO) --- */
         .room-ui {
@@ -250,10 +271,17 @@
 
     <div id="scene">
         
-        <div id="rock" class="rock" onclick="interactRock()">
-            <div class="eyes"><div class="eye"></div><div class="eye"></div></div>
-            <div class="mouth"></div>
-        </div>
+      
+<img src="https://cdn.ibispaint.com/movie/760/721/760721891/image760721891.png" class="hat-top" style="padding-bottom: 10px;">
+<div id="rock" class="rock" onclick="interactRock()">
+    
+    <div class="eyes">
+        <div class="eye"></div>
+        <div class="eye"></div>
+    </div>
+    <div class="mouth"></div>
+    <div class="beard"></div> 
+</div>
         
         <div id="sleep-overlay"></div>
 
@@ -267,6 +295,7 @@
                         <button class="cat-btn" onclick="showFood('fruta')">Frutas</button>
                         <button class="cat-btn" onclick="showFood('doce')">Doces</button>
                         <button class="cat-btn" onclick="showFood('bebida')">Bebidas</button>
+                        <button class="cat-btn" onclick="showFood('natal')">Natalinos</button>
                     </div>
                     <div class="scroll-container">
                         <div id="food-list" class="food-grid"></div>
@@ -299,6 +328,24 @@
                     </div>
                 </div>
             </div>
+
+            <div id="room-christmas" class="room">
+    <div id="ui-christmas" class="room-ui" style="background: rgba(26, 71, 42, 0.9); border: 3px solid #d4af37; border-radius: 20px; padding: 20px; color: white;">
+        <h3>🎄 Quarto Natalino</h3>
+        <div id="countdown" style="font-size: 20px; font-weight: bold; margin: 15px 0; color: #f1c40f; text-shadow: 1px 1px 2px #000;">
+            Calculando tempo...
+        </div>
+        <p style="font-size: 14px; opacity: 0.9;">Aguarde o grande momento!</p>
+    </div>
+</div>
+
+<div id="christmas-modal" style="display:none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: white; color: black; padding: 25px; border: 6px solid #d4af37; border-radius: 20px; z-index: 2000; text-align: center; box-shadow: 0 0 100px rgba(0,0,0,0.8); width: 280px;">
+    <h2 style="color: #c0392b; margin-top: 0;">✨ FELIZ NATAL! ✨</h2>
+    <p style="font-size: 18px; line-height: 1.5;"><b>Jesus</b> é o verdadeiro sentido do Natal!</p>
+    <hr>
+    <p>Você recebeu um presente especial!</p>
+    <button style="background: #27ae60; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; font-weight: bold;" onclick="document.getElementById('christmas-modal').style.display='none'">Amém / Fechar</button>
+</div>
 
         </div> </div> <div id="death-overlay">
         <h1 style="font-size: 50px;">💀</h1>
@@ -371,7 +418,13 @@
             {name: 'Leite', price: 3, hunger: 5, icon: '🥛'},
             {name: 'Chá', price: 3, energy: 10, icon: '🍵'},
             {name: 'Veneno', price: 9999, effect: 'kill', icon: '☠️'}
-        ]
+        ],
+        natal: [
+        {name: 'Chester', price: 115, hunger: 100, type: 'full', icon: '🍗'},
+        {name: 'Peru', price: 115, hunger: 100, type: 'full', effect: 'peru_sound', icon: '🦃'},
+        {name: 'Bengala Doce', price: 20, hunger: 25, icon: '🍭'},
+        {name: 'Poção Natalina', price: 1000, effect: 'presente', icon: '🧪'}
+    ]
     };
 
     /* --- ESTADO & NAVEGAÇÃO --- */
@@ -380,7 +433,7 @@
         isSleeping: false, reviveTime: 0, 
         currentRoomIndex: 0 
     };
-    const roomNames = ['kitchen', 'bedroom', 'bathroom', 'games'];
+    const roomNames = ['kitchen', 'bedroom', 'bathroom', 'games', 'room-christmas'];
     // Mapeamento das salas para as músicas de fundo
     const roomMusic = {
         kitchen: 'music-default',
@@ -564,6 +617,14 @@
                 return; 
             }
 
+            // Adicione estas checagens dentro da função de compra
+if (item.effect === 'peru_sound') {
+    new Audio('soundtrack/natal/peru.mp3').play();
+}
+if (item.effect === 'presente') {
+    abrirPresente();
+}
+
             if(item.type === 'full') state.hunger = 100;
             if(item.hunger) increaseStat('hunger', item.hunger);
             if(item.energy) increaseStat('energy', item.energy);
@@ -719,6 +780,101 @@
     
     // Inicia a música da primeira sala
     playMusic(roomMusic[roomNames[state.currentRoomIndex]]);
+
+    // Efeito do Peru (Som)
+if (item.effect === 'peru_sound') {
+    new Audio('peru.mp3').play();
+}
+
+// Efeito da Poção (Abrir Presente)
+if (item.effect === 'presente') {
+    abrirPresente();
+}
+
+let radioTimer = null;
+let radioAudio = null;
+
+function abrirPresente() {
+    const sorteio = Math.random() * 100;
+    
+    if (sorteio < 25) { // 25% Chance Moedas
+        state.money += 1000;
+        alert("🎁 Você ganhou $1000 moedas!");
+    } 
+    else if (sorteio < 50) { // 25% Chance Comida Natalina
+        const itensNatal = foods.natal.filter(f => f.name !== 'Poção Natalina');
+        const sorteado = itensNatal[Math.floor(Math.random() * itensNatal.length)];
+        increaseStat('hunger', sorteado.hunger);
+        alert(`🎁 Você ganhou e comeu: ${sorteado.name}!`);
+    } 
+    else if (sorteio < 75) { // 25% Chance Roupa Duende
+        document.getElementById('rock').style.filter = "hue-rotate(90deg) brightness(1.2)";
+        alert("🎁 Você ganhou a Roupa de Duende! (Efeito Visual)");
+    } 
+    else { // 25% Chance Rádio
+        iniciarRadio();
+    }
+    updateUI();
+}
+
+function iniciarRadio() {
+    if (radioAudio) radioAudio.pause();
+    
+    const escolher = confirm("🎁 Rádio Natalino! Clique OK para song.mp3 ou CANCELAR para song1.mp3");
+    radioAudio = new Audio(escolher ? 'song.mp3' : 'song1.mp3');
+    radioAudio.play();
+
+    alert("📻 Rádio tocando! Você pode mutar fechando o jogo ou aguardando 20 min.");
+
+    // Timer de 20 minutos
+    if (radioTimer) clearTimeout(radioTimer);
+    radioTimer = setTimeout(() => {
+        if (radioAudio) radioAudio.pause();
+        alert("📻 O rádio parou de funcionar.");
+    }, 20 * 60 * 1000);
+}
+
+function iniciarContagemNatal() {
+    function atualizar() {
+        const agora = new Date();
+        // Força a data alvo para 25/12/2025 à meia-noite
+        const natalData = new Date(2025, 11, 25, 0, 0, 0); 
+        const distancia = natalData - agora;
+
+        const display = document.getElementById("countdown");
+        if (!display) return; 
+
+        if (distancia <= 0) {
+            display.innerHTML = "🎁 FELIZ NATAL!";
+            if (!window.natalDisparado) {
+                if (typeof dispararNatal === "function") dispararNatal();
+                window.natalDisparado = true;
+            }
+            return;
+        }
+
+        // Cálculos precisos
+        const d = Math.floor(distancia / (1000 * 60 * 60 * 24));
+        const h = Math.floor((distancia / (1000 * 60 * 60)) % 24);
+        const m = Math.floor((distancia / 1000 / 60) % 60);
+        const s = Math.floor((distancia / 1000) % 60);
+
+        // Formatação com 0 à esquerda (ex: 05s em vez de 5s)
+        display.innerHTML = `${d}d ${h.toString().padStart(2, '0')}h ${m.toString().padStart(2, '0')}m ${s.toString().padStart(2, '0')}s`;
+    }
+
+    // Executa a cada segundo
+    setInterval(atualizar, 1000);
+    atualizar(); 
+}
+
+// Inicializa garantindo que o HTML carregou
+if (document.readyState === 'complete') {
+    iniciarContagemNatal();
+} else {
+    window.addEventListener('load', iniciarContagemNatal);
+}
+
 </script>
 </body>
 </html>

@@ -1,0 +1,1213 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Super Jogo 2000 Linhas</title>
+<style>
+body {
+  margin: 0;
+  background: black;
+  overflow: hidden;
+  font-family: Arial;
+  color: white;
+}
+
+canvas {
+  display: block;
+  margin: 0 auto;
+  background: #111;
+  border: 2px solid white;
+}
+
+#ui {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+}
+
+#menu {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+}
+
+button {
+  padding: 10px 20px;
+  font-size: 18px;
+  cursor: pointer;
+}
+</style>
+</head>
+<body>
+
+<div id="ui">Score: 0</div>
+
+<div id="menu">
+  <h1>SUPER JOGO 💀</h1>
+  <button onclick="startGame()">Começar</button>
+</div>
+
+<canvas id="gameCanvas"></canvas>
+
+<script>
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
+
+canvas.width = 800;
+canvas.height = 500;
+
+let gameRunning = false;
+let score = 0;
+let keys = {};
+
+let player = {
+  x: 400,
+  y: 250,
+  size: 20,
+  speed: 4,
+  color: "cyan"
+};
+
+let enemies = [];
+
+function startGame() {
+  document.getElementById("menu").style.display = "none";
+  gameRunning = true;
+}
+
+window.addEventListener("keydown", e => {
+  keys[e.key] = true;
+});
+
+window.addEventListener("keyup", e => {
+  keys[e.key] = false;
+});
+
+function spawnEnemy() {
+  enemies.push({
+    x: Math.random() * canvas.width,
+    y: 0,
+    size: 20,
+    speed: 2 + Math.random() * 2
+  });
+}
+
+setInterval(spawnEnemy, 1000);
+
+function update() {
+  if (!gameRunning) return;
+    // movimento do player
+  if (keys["ArrowUp"] || keys["w"]) player.y -= player.speed;
+  if (keys["ArrowDown"] || keys["s"]) player.y += player.speed;
+  if (keys["ArrowLeft"] || keys["a"]) player.x -= player.speed;
+  if (keys["ArrowRight"] || keys["d"]) player.x += player.speed;
+
+  // limites da tela
+  if (player.x < 0) player.x = 0;
+  if (player.x > canvas.width) player.x = canvas.width;
+  if (player.y < 0) player.y = 0;
+  if (player.y > canvas.height) player.y = canvas.height;
+
+  // atualizar inimigos
+  enemies.forEach((enemy, index) => {
+    enemy.y += enemy.speed;
+
+    // colisão
+    let dx = player.x - enemy.x;
+    let dy = player.y - enemy.y;
+    let dist = Math.sqrt(dx * dx + dy * dy);
+
+    if (dist < player.size + enemy.size) {
+      gameRunning = false;
+      alert("GAME OVER 💀 Score: " + score);
+      location.reload();
+    }
+
+    // remove inimigos fora da tela
+    if (enemy.y > canvas.height) {
+      enemies.splice(index, 1);
+      score++;
+      document.getElementById("ui").innerText = "Score: " + score;
+    }
+  });
+}
+
+function drawPlayer() {
+  ctx.fillStyle = player.color;
+  ctx.beginPath();
+  ctx.arc(player.x, player.y, player.size, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+function drawEnemies() {
+  ctx.fillStyle = "red";
+  enemies.forEach(enemy => {
+    ctx.beginPath();
+    ctx.arc(enemy.x, enemy.y, enemy.size, 0, Math.PI * 2);
+    ctx.fill();
+  });
+}
+
+function drawGrid() {
+  ctx.strokeStyle = "#222";
+  for (let i = 0; i < canvas.width; i += 40) {
+    ctx.beginPath();
+    ctx.moveTo(i, 0);
+    ctx.lineTo(i, canvas.height);
+    ctx.stroke();
+  }
+
+  for (let j = 0; j < canvas.height; j += 40) {
+    ctx.beginPath();
+    ctx.moveTo(0, j);
+    ctx.lineTo(canvas.width, j);
+    ctx.stroke();
+  }
+}
+
+function drawScoreBar() {
+  ctx.fillStyle = "white";
+  ctx.font = "16px Arial";
+  ctx.fillText("Score: " + score, 10, 20);
+}
+
+function drawBackground() {
+  ctx.fillStyle = "black";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+}
+
+function drawEffects() {
+  // efeito leve piscando quando score aumenta
+  if (score % 5 === 0 && score !== 0) {
+    ctx.fillStyle = "rgba(255,255,255,0.05)";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+  }
+}
+
+function updateDifficulty() {
+  // dificuldade aumenta com score
+  if (score > 10) {
+    player.speed = 5;
+  }
+  if (score > 20) {
+    player.speed = 6;
+  }
+  if (score > 40) {
+    player.speed = 7;
+  }
+}
+
+function gameLoop() {
+  requestAnimationFrame(gameLoop);
+
+  drawBackground();
+
+  if (gameRunning) {
+    update();
+    updateDifficulty();
+    drawGrid();
+    drawPlayer();
+    drawEnemies();
+    drawEffects();
+    drawScoreBar();
+  } else {
+    ctx.fillStyle = "white";
+    ctx.font = "30px Arial";
+    ctx.fillText("Pressione começar", 280, 250);
+  }
+}
+
+// sistema de partículas (começo)
+let particles = [];
+
+function createParticle(x, y) {
+  particles.push({
+    x: x,
+    y: y,
+    vx: (Math.random() - 0.5) * 4,
+    vy: (Math.random() - 0.5) * 4,
+    life: 30
+  });
+}
+
+function updateParticles() {
+  particles.forEach((p, i) => {
+    p.x += p.vx;
+    p.y += p.vy;
+    p.life--;
+
+    if (p.life <= 0) {
+      particles.splice(i, 1);
+    }
+  });
+}
+
+function drawParticles() {
+  ctx.fillStyle = "yellow";
+  particles.forEach(p => {
+    ctx.fillRect(p.x, p.y, 3, 3);
+  });
+}
+
+// adicionar partículas ao player
+function playerTrail() {
+  createParticle(player.x, player.y);
+}
+
+// inimigos especiais (base)
+let specialEnemies = [];
+
+function spawnSpecialEnemy() {
+  specialEnemies.push({
+    x: Math.random() * canvas.width,
+    y: 0,
+    size: 30,
+    speed: 3,
+    hp: 3
+  });
+}
+
+setInterval(spawnSpecialEnemy, 5000);
+
+function updateSpecialEnemies() {
+  specialEnemies.forEach((enemy, index) => {
+    enemy.y += enemy.speed;
+
+    let dx = player.x - enemy.x;
+    let dy = player.y - enemy.y;
+    let dist = Math.sqrt(dx * dx + dy * dy);
+
+    if (dist < player.size + enemy.size) {
+      gameRunning = false;
+      alert("Você foi destruído 💀");
+      location.reload();
+    }
+
+    if (enemy.y > canvas.height) {
+      specialEnemies.splice(index, 1);
+      score += 5;
+    }
+  });
+}
+
+function drawSpecialEnemies() {
+  ctx.fillStyle = "purple";
+  specialEnemies.forEach(enemy => {
+    ctx.beginPath();
+    ctx.arc(enemy.x, enemy.y, enemy.size, 0, Math.PI * 2);
+    ctx.fill();
+  });
+}
+
+// integrar no update principal
+const oldUpdate = update;
+update = function() {
+  oldUpdate();
+  updateParticles();
+  playerTrail();
+  updateSpecialEnemies();
+};
+
+// integrar no draw
+const oldDraw = drawBackground;
+drawBackground = function() {
+  oldDraw();
+  drawParticles();
+  drawSpecialEnemies();
+};
+// ===== SISTEMA DE TIRO =====
+let bullets = [];
+
+function shoot() {
+  bullets.push({
+    x: player.x,
+    y: player.y,
+    size: 5,
+    speed: 7
+  });
+}
+
+window.addEventListener("keydown", e => {
+  if (e.key === " ") {
+    shoot();
+  }
+});
+
+function updateBullets() {
+  bullets.forEach((b, i) => {
+    b.y -= b.speed;
+
+    // remover bala fora da tela
+    if (b.y < 0) {
+      bullets.splice(i, 1);
+    }
+  });
+}
+
+function drawBullets() {
+  ctx.fillStyle = "lime";
+  bullets.forEach(b => {
+    ctx.beginPath();
+    ctx.arc(b.x, b.y, b.size, 0, Math.PI * 2);
+    ctx.fill();
+  });
+}
+
+// colisão bala x inimigo
+function bulletEnemyCollision() {
+  bullets.forEach((b, bi) => {
+    enemies.forEach((e, ei) => {
+      let dx = b.x - e.x;
+      let dy = b.y - e.y;
+      let dist = Math.sqrt(dx * dx + dy * dy);
+
+      if (dist < b.size + e.size) {
+        enemies.splice(ei, 1);
+        bullets.splice(bi, 1);
+        score += 2;
+      }
+    });
+  });
+}
+
+// colisão bala x inimigo especial
+function bulletSpecialCollision() {
+  bullets.forEach((b, bi) => {
+    specialEnemies.forEach((e, ei) => {
+      let dx = b.x - e.x;
+      let dy = b.y - e.y;
+      let dist = Math.sqrt(dx * dx + dy * dy);
+
+      if (dist < b.size + e.size) {
+        e.hp--;
+        bullets.splice(bi, 1);
+
+        if (e.hp <= 0) {
+          specialEnemies.splice(ei, 1);
+          score += 10;
+        }
+      }
+    });
+  });
+}
+
+// ===== POWER UPS =====
+let powerUps = [];
+
+function spawnPowerUp() {
+  powerUps.push({
+    x: Math.random() * canvas.width,
+    y: 0,
+    size: 15,
+    speed: 2,
+    type: ["speed", "rapid", "shield"][Math.floor(Math.random() * 3)]
+  });
+}
+
+setInterval(spawnPowerUp, 7000);
+
+let rapidFire = false;
+let shield = false;
+
+function updatePowerUps() {
+  powerUps.forEach((p, i) => {
+    p.y += p.speed;
+
+    let dx = player.x - p.x;
+    let dy = player.y - p.y;
+    let dist = Math.sqrt(dx * dx + dy * dy);
+
+    if (dist < player.size + p.size) {
+      applyPowerUp(p.type);
+      powerUps.splice(i, 1);
+    }
+
+    if (p.y > canvas.height) {
+      powerUps.splice(i, 1);
+    }
+  });
+}
+
+function applyPowerUp(type) {
+  if (type === "speed") {
+    player.speed += 2;
+    setTimeout(() => player.speed -= 2, 5000);
+  }
+
+  if (type === "rapid") {
+    rapidFire = true;
+    setTimeout(() => rapidFire = false, 5000);
+  }
+
+  if (type === "shield") {
+    shield = true;
+    setTimeout(() => shield = false, 5000);
+  }
+}
+
+function drawPowerUps() {
+  powerUps.forEach(p => {
+    if (p.type === "speed") ctx.fillStyle = "blue";
+    if (p.type === "rapid") ctx.fillStyle = "orange";
+    if (p.type === "shield") ctx.fillStyle = "green";
+
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+    ctx.fill();
+  });
+}
+
+// ===== ESCUDO VISUAL =====
+function drawShield() {
+  if (shield) {
+    ctx.strokeStyle = "green";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(player.x, player.y, player.size + 5, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+}
+
+// ===== INTEGRAÇÃO =====
+const prevUpdate = update;
+update = function() {
+  prevUpdate();
+  updateBullets();
+  updatePowerUps();
+  bulletEnemyCollision();
+  bulletSpecialCollision();
+};
+
+const prevDrawPlayer = drawPlayer;
+drawPlayer = function() {
+  prevDrawPlayer();
+  drawShield();
+};
+
+const prevDrawEnemies = drawEnemies;
+drawEnemies = function() {
+  prevDrawEnemies();
+  drawBullets();
+  drawPowerUps();
+};
+
+// ===== RAPID FIRE =====
+setInterval(() => {
+  if (rapidFire && gameRunning) {
+    shoot();
+  }
+}, 200);
+
+// ===== BOSS INICIAL =====
+let boss = null;
+
+function spawnBoss() {
+  boss = {
+    x: canvas.width / 2,
+    y: 50,
+    size: 50,
+    hp: 50,
+    dir: 1
+  };
+}
+
+function updateBoss() {
+  if (!boss) return;
+
+  boss.x += boss.dir * 3;
+
+  if (boss.x < 0 || boss.x > canvas.width) {
+    boss.dir *= -1;
+  }
+
+  bullets.forEach((b, i) => {
+    let dx = b.x - boss.x;
+    let dy = b.y - boss.y;
+    let dist = Math.sqrt(dx * dx + dy * dy);
+
+    if (dist < boss.size) {
+      boss.hp--;
+      bullets.splice(i, 1);
+
+      if (boss.hp <= 0) {
+        score += 100;
+        boss = null;
+      }
+    }
+  });
+}
+
+function drawBoss() {
+  if (!boss) return;
+
+  ctx.fillStyle = "darkred";
+  ctx.beginPath();
+  ctx.arc(boss.x, boss.y, boss.size, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = "white";
+  ctx.fillText("BOSS HP: " + boss.hp, boss.x - 40, boss.y - 60);
+}
+
+// spawn boss quando score alto
+setInterval(() => {
+  if (score > 30 && !boss) {
+    spawnBoss();
+  }
+}, 3000);
+
+// integrar boss
+const oldUpdate2 = update;
+update = function() {
+  oldUpdate2();
+  updateBoss();
+};
+
+const oldDraw2 = drawBackground;
+drawBackground = function() {
+  oldDraw2();
+  drawBoss();
+};
+// ===== SISTEMA DE SOM (simples) =====
+let audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+function playSound(freq, duration) {
+  let osc = audioCtx.createOscillator();
+  let gain = audioCtx.createGain();
+
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+
+  osc.frequency.value = freq;
+  osc.type = "square";
+
+  osc.start();
+
+  gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+
+  osc.stop(audioCtx.currentTime + duration);
+}
+
+// sons básicos
+function shootSound() {
+  playSound(600, 0.1);
+}
+
+function hitSound() {
+  playSound(200, 0.2);
+}
+
+function powerSound() {
+  playSound(800, 0.2);
+}
+
+// integrar som no tiro
+const oldShoot = shoot;
+shoot = function() {
+  oldShoot();
+  shootSound();
+};
+
+// som ao destruir inimigo
+const oldBulletEnemyCollision = bulletEnemyCollision;
+bulletEnemyCollision = function() {
+  oldBulletEnemyCollision();
+  hitSound();
+};
+
+// ===== ANIMAÇÃO DE TELA (shake) =====
+let screenShake = 0;
+
+function triggerShake(intensity) {
+  screenShake = intensity;
+}
+
+function applyShake() {
+  if (screenShake > 0) {
+    let dx = (Math.random() - 0.5) * screenShake;
+    let dy = (Math.random() - 0.5) * screenShake;
+    ctx.translate(dx, dy);
+    screenShake *= 0.9;
+  }
+}
+
+// integrar shake
+const oldDrawBg = drawBackground;
+drawBackground = function() {
+  ctx.save();
+  applyShake();
+  oldDrawBg();
+  ctx.restore();
+};
+
+// ===== PARTÍCULAS DE EXPLOSÃO =====
+function explode(x, y) {
+  for (let i = 0; i < 20; i++) {
+    particles.push({
+      x: x,
+      y: y,
+      vx: (Math.random() - 0.5) * 6,
+      vy: (Math.random() - 0.5) * 6,
+      life: 40
+    });
+  }
+}
+
+// integrar explosão
+const oldCollision2 = bulletEnemyCollision;
+bulletEnemyCollision = function() {
+  bullets.forEach((b, bi) => {
+    enemies.forEach((e, ei) => {
+      let dx = b.x - e.x;
+      let dy = b.y - e.y;
+      let dist = Math.sqrt(dx * dx + dy * dy);
+
+      if (dist < b.size + e.size) {
+        explode(e.x, e.y);
+        triggerShake(10);
+        enemies.splice(ei, 1);
+        bullets.splice(bi, 1);
+        score += 2;
+      }
+    });
+  });
+};
+
+// ===== SISTEMA DE LEVEL =====
+let level = 1;
+
+function updateLevel() {
+  if (score > level * 20) {
+    level++;
+    triggerShake(20);
+    playSound(1000, 0.3);
+  }
+}
+
+function drawLevel() {
+  ctx.fillStyle = "white";
+  ctx.fillText("Level: " + level, 10, 40);
+}
+
+// integrar level
+const oldUpdate3 = update;
+update = function() {
+  oldUpdate3();
+  updateLevel();
+};
+
+const oldDraw3 = drawBackground;
+drawBackground = function() {
+  oldDraw3();
+  drawLevel();
+};
+
+// ===== MENU PAUSE =====
+let paused = false;
+
+window.addEventListener("keydown", e => {
+  if (e.key === "Escape") {
+    paused = !paused;
+  }
+});
+
+const oldGameLoop = gameLoop;
+gameLoop = function() {
+  requestAnimationFrame(gameLoop);
+
+  if (paused) {
+    ctx.fillStyle = "white";
+    ctx.font = "30px Arial";
+    ctx.fillText("PAUSADO", 320, 250);
+    return;
+  }
+
+  oldGameLoop();
+};
+
+// ===== FUNDO ESTRELADO =====
+let stars = [];
+
+for (let i = 0; i < 100; i++) {
+  stars.push({
+    x: Math.random() * canvas.width,
+    y: Math.random() * canvas.height,
+    speed: Math.random() * 2
+  });
+}
+
+function updateStars() {
+  stars.forEach(s => {
+    s.y += s.speed;
+    if (s.y > canvas.height) {
+      s.y = 0;
+      s.x = Math.random() * canvas.width;
+    }
+  });
+}
+
+function drawStars() {
+  ctx.fillStyle = "white";
+  stars.forEach(s => {
+    ctx.fillRect(s.x, s.y, 2, 2);
+  });
+}
+
+// integrar estrelas
+const oldUpdate4 = update;
+update = function() {
+  oldUpdate4();
+  updateStars();
+};
+
+const oldDraw4 = drawBackground;
+drawBackground = function() {
+  oldDraw4();
+  drawStars();
+};
+// ===== SISTEMA DE COMBO =====
+let combo = 0;
+let comboTimer = 0;
+
+function increaseCombo() {
+  combo++;
+  comboTimer = 60; // duração do combo
+}
+
+function updateCombo() {
+  if (comboTimer > 0) {
+    comboTimer--;
+  } else {
+    combo = 0;
+  }
+}
+
+function drawCombo() {
+  if (combo > 1) {
+    ctx.fillStyle = "yellow";
+    ctx.font = "20px Arial";
+    ctx.fillText("Combo x" + combo, 10, 70);
+  }
+}
+
+// integrar combo nas kills
+const oldCollisionCombo = bulletEnemyCollision;
+bulletEnemyCollision = function() {
+  bullets.forEach((b, bi) => {
+    enemies.forEach((e, ei) => {
+      let dx = b.x - e.x;
+      let dy = b.y - e.y;
+      let dist = Math.sqrt(dx * dx + dy * dy);
+
+      if (dist < b.size + e.size) {
+        explode(e.x, e.y);
+        increaseCombo();
+        score += 2 * combo;
+        enemies.splice(ei, 1);
+        bullets.splice(bi, 1);
+      }
+    });
+  });
+};
+
+// ===== DASH (movimento rápido) =====
+let dashCooldown = 0;
+
+window.addEventListener("keydown", e => {
+  if (e.key === "Shift" && dashCooldown <= 0) {
+    player.x += (keys["ArrowRight"] ? 50 : 0);
+    player.x -= (keys["ArrowLeft"] ? 50 : 0);
+    player.y += (keys["ArrowDown"] ? 50 : 0);
+    player.y -= (keys["ArrowUp"] ? 50 : 0);
+    dashCooldown = 60;
+    triggerShake(5);
+  }
+});
+
+function updateDash() {
+  if (dashCooldown > 0) dashCooldown--;
+}
+
+// ===== HUD AVANÇADA =====
+function drawHUD() {
+  ctx.fillStyle = "white";
+  ctx.fillText("Score: " + score, 10, 20);
+  ctx.fillText("Level: " + level, 10, 40);
+  ctx.fillText("Dash: " + (dashCooldown <= 0 ? "OK" : dashCooldown), 10, 60);
+}
+
+// ===== VIDA DO PLAYER =====
+let playerHP = 3;
+
+function drawHP() {
+  for (let i = 0; i < playerHP; i++) {
+    ctx.fillStyle = "red";
+    ctx.fillRect(10 + i * 20, 80, 15, 15);
+  }
+}
+
+// ajustar dano
+function damagePlayer() {
+  if (shield) return;
+
+  playerHP--;
+  triggerShake(15);
+  playSound(150, 0.3);
+
+  if (playerHP <= 0) {
+    gameRunning = false;
+    alert("GAME OVER 💀 FINAL SCORE: " + score);
+    location.reload();
+  }
+}
+
+// integrar dano
+const oldEnemyUpdate = update;
+update = function() {
+  oldEnemyUpdate();
+
+  enemies.forEach(e => {
+    let dx = player.x - e.x;
+    let dy = player.y - e.y;
+    let dist = Math.sqrt(dx * dx + dy * dy);
+
+    if (dist < player.size + e.size) {
+      damagePlayer();
+    }
+  });
+};
+
+// ===== SEGUNDO BOSS (CAOS) =====
+let chaosBoss = null;
+
+function spawnChaosBoss() {
+  chaosBoss = {
+    x: canvas.width / 2,
+    y: 100,
+    size: 60,
+    hp: 150,
+    phase: 1
+  };
+}
+
+function updateChaosBoss() {
+  if (!chaosBoss) return;
+
+  chaosBoss.x += Math.sin(Date.now() * 0.005) * 3;
+
+  // mudar fase
+  if (chaosBoss.hp < 100) chaosBoss.phase = 2;
+  if (chaosBoss.hp < 50) chaosBoss.phase = 3;
+
+  bullets.forEach((b, i) => {
+    let dx = b.x - chaosBoss.x;
+    let dy = b.y - chaosBoss.y;
+    let dist = Math.sqrt(dx * dx + dy * dy);
+
+    if (dist < chaosBoss.size) {
+      chaosBoss.hp--;
+      bullets.splice(i, 1);
+    }
+  });
+
+  // ataque caos
+  if (Math.random() < 0.05 * chaosBoss.phase) {
+    enemies.push({
+      x: Math.random() * canvas.width,
+      y: 0,
+      size: 15 + Math.random() * 10,
+      speed: 3 + chaosBoss.phase
+    });
+  }
+
+  if (chaosBoss.hp <= 0) {
+    score += 300;
+    chaosBoss = null;
+  }
+}
+
+function drawChaosBoss() {
+  if (!chaosBoss) return;
+
+  ctx.fillStyle = "purple";
+  ctx.beginPath();
+  ctx.arc(chaosBoss.x, chaosBoss.y, chaosBoss.size, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = "white";
+  ctx.fillText("CHAOS HP: " + chaosBoss.hp, chaosBoss.x - 50, chaosBoss.y - 70);
+}
+
+// spawn boss caos
+setInterval(() => {
+  if (score > 100 && !chaosBoss) {
+    spawnChaosBoss();
+  }
+}, 4000);
+
+// integrar boss caos
+const oldUpdateChaos = update;
+update = function() {
+  oldUpdateChaos();
+  updateChaosBoss();
+  updateCombo();
+  updateDash();
+};
+
+const oldDrawChaos = drawBackground;
+drawBackground = function() {
+  oldDrawChaos();
+  drawChaosBoss();
+  drawCombo();
+  drawHUD();
+  drawHP();
+};
+
+// ===== EFEITO DE HIT FLASH =====
+let flash = 0;
+
+function triggerFlash() {
+  flash = 10;
+}
+
+function drawFlash() {
+  if (flash > 0) {
+    ctx.fillStyle = "rgba(255,255,255,0.2)";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    flash--;
+  }
+}
+
+// integrar flash
+const oldDrawFinal = drawBackground;
+drawBackground = function() {
+  oldDrawFinal();
+  drawFlash();
+};
+// ===== SISTEMA DE SAVE (localStorage) =====
+function saveGame() {
+  const data = {
+    score: score,
+    level: level,
+    playerHP: playerHP
+  };
+  localStorage.setItem("superJogoSave", JSON.stringify(data));
+}
+
+function loadGame() {
+  const data = JSON.parse(localStorage.getItem("superJogoSave"));
+  if (data) {
+    score = data.score || 0;
+    level = data.level || 1;
+    playerHP = data.playerHP || 3;
+  }
+}
+
+// salvar automaticamente
+setInterval(saveGame, 5000);
+
+// ===== MENU PRINCIPAL AVANÇADO =====
+let mainMenu = true;
+
+function drawMainMenu() {
+  if (!mainMenu) return;
+
+  ctx.fillStyle = "black";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  ctx.fillStyle = "white";
+  ctx.font = "40px Arial";
+  ctx.fillText("SUPER JOGO 💀", 250, 150);
+
+  ctx.font = "20px Arial";
+  ctx.fillText("Pressione ENTER para jogar", 260, 250);
+  ctx.fillText("Pressione L para carregar", 270, 300);
+}
+
+window.addEventListener("keydown", e => {
+  if (mainMenu) {
+    if (e.key === "Enter") {
+      mainMenu = false;
+      gameRunning = true;
+    }
+    if (e.key.toLowerCase() === "l") {
+      loadGame();
+      mainMenu = false;
+      gameRunning = true;
+    }
+  }
+});
+
+// ===== SISTEMA DE SKINS =====
+let skins = ["cyan", "yellow", "pink", "lime"];
+let currentSkin = 0;
+
+window.addEventListener("keydown", e => {
+  if (e.key.toLowerCase() === "k") {
+    currentSkin++;
+    if (currentSkin >= skins.length) currentSkin = 0;
+    player.color = skins[currentSkin];
+  }
+});
+
+// ===== UPGRADES =====
+let upgrades = {
+  damage: 1,
+  speed: 1
+};
+
+function applyUpgrade(type) {
+  if (type === "damage") upgrades.damage++;
+  if (type === "speed") player.speed += 1;
+}
+
+// upgrade ao subir level
+const oldLevelUp = updateLevel;
+updateLevel = function() {
+  oldLevelUp();
+
+  if (score % 50 === 0) {
+    applyUpgrade("damage");
+    applyUpgrade("speed");
+  }
+};
+
+// ===== CRÍTICO (dano aumentado) =====
+function criticalHit() {
+  return Math.random() < 0.2;
+}
+
+// integrar crítico
+const oldBulletHit = bulletEnemyCollision;
+bulletEnemyCollision = function() {
+  bullets.forEach((b, bi) => {
+    enemies.forEach((e, ei) => {
+      let dx = b.x - e.x;
+      let dy = b.y - e.y;
+      let dist = Math.sqrt(dx * dx + dy * dy);
+
+      if (dist < b.size + e.size) {
+        let dmg = upgrades.damage;
+
+        if (criticalHit()) {
+          dmg *= 2;
+          triggerFlash();
+        }
+
+        explode(e.x, e.y);
+        e.hp = (e.hp || 1) - dmg;
+
+        if (e.hp <= 0) {
+          enemies.splice(ei, 1);
+          increaseCombo();
+          score += 2 * combo;
+        }
+
+        bullets.splice(bi, 1);
+      }
+    });
+  });
+};
+
+// ===== INIMIGOS VARIADOS =====
+function spawnEnemyAdvanced() {
+  let type = Math.random();
+
+  if (type < 0.5) {
+    enemies.push({
+      x: Math.random() * canvas.width,
+      y: 0,
+      size: 20,
+      speed: 2,
+      hp: 1
+    });
+  } else if (type < 0.8) {
+    enemies.push({
+      x: Math.random() * canvas.width,
+      y: 0,
+      size: 30,
+      speed: 1.5,
+      hp: 3
+    });
+  } else {
+    enemies.push({
+      x: Math.random() * canvas.width,
+      y: 0,
+      size: 15,
+      speed: 4,
+      hp: 1
+    });
+  }
+}
+
+setInterval(spawnEnemyAdvanced, 1200);
+
+// ===== MISSÕES =====
+let missions = [
+  { text: "Mate 20 inimigos", goal: 20, progress: 0, done: false },
+  { text: "Faça combo x10", goal: 10, progress: 0, done: false }
+];
+
+function updateMissions() {
+  missions[0].progress = score;
+  missions[1].progress = combo;
+
+  missions.forEach(m => {
+    if (!m.done && m.progress >= m.goal) {
+      m.done = true;
+      score += 50;
+      playSound(900, 0.3);
+    }
+  });
+}
+
+function drawMissions() {
+  ctx.fillStyle = "white";
+  missions.forEach((m, i) => {
+    ctx.fillText(
+      m.text + ": " + m.progress + "/" + m.goal,
+      canvas.width - 250,
+      20 + i * 20
+    );
+  });
+}
+
+// ===== FINAL TRUE END =====
+let trueEnd = false;
+
+function checkTrueEnd() {
+  if (score > 300 && !chaosBoss && !boss) {
+    trueEnd = true;
+  }
+}
+
+function drawTrueEnd() {
+  if (!trueEnd) return;
+
+  ctx.fillStyle = "white";
+  ctx.font = "40px Arial";
+  ctx.fillText("VOCÊ VENCEU 💀", 250, 250);
+}
+
+// ===== INTEGRAÇÃO FINAL =====
+const oldUpdateFinal = update;
+update = function() {
+  oldUpdateFinal();
+  updateMissions();
+  checkTrueEnd();
+};
+
+const oldDrawFinal2 = drawBackground;
+drawBackground = function() {
+  if (mainMenu) {
+    drawMainMenu();
+    return;
+  }
+
+  oldDrawFinal2();
+  drawMissions();
+  drawTrueEnd();
+};
